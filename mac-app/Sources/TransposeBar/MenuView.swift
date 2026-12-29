@@ -80,7 +80,12 @@ struct MenuView: View {
                 RoundButton(symbol: "plus") { model.nudge(1) }
                     .disabled(model.semitones >= Music.maxSemitones)
             }
-            Text(Music.intervalName(model.semitones)).font(.subheadline.weight(.medium))
+            HStack(spacing: 6) {
+                if model.isChangingKey { ProgressView().controlSize(.small) }
+                Text(model.isChangingKey ? "Changing key…" : Music.intervalName(model.semitones))
+                    .font(.subheadline.weight(.medium))
+            }
+            .frame(height: 18) // same height with and without the spinner
             if let capo = Music.capoHint(model.semitones) {
                 Text(capo).font(.caption).foregroundStyle(.secondary)
             }
@@ -144,11 +149,15 @@ private struct RoundButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.title2.weight(.medium)).frame(width: 44, height: 44)
+            // Must be inside the label: a plain button is only clickable where its label is,
+            // which would otherwise be just the glyph (a thin bar for "minus").
+            Image(systemName: symbol)
+                .font(.title2.weight(.medium))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Color.primary.opacity(0.08)))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .background(Circle().fill(Color.primary.opacity(0.08)))
-        .contentShape(Circle())
     }
 }
 

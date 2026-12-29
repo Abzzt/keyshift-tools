@@ -47,6 +47,8 @@ public final class KeyTracker {
     /// Call every `hopSeconds`.
     public func tick(engine: OpaquePointer, sampleRate: Double) {
         let received = tb_engine_frames_received(engine)
+        // A new engine (switched off/on, output device changed, …) counts from 0 again.
+        if received < lastFrames { lastFrames = 0 }
         // Skip if fewer than ~a hop of new audio arrived (paused / tap stopped).
         guard received >= lastFrames + UInt64(sampleRate * Self.hopSeconds * 0.5) else { return }
         lastFrames = received

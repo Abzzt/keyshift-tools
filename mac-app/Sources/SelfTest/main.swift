@@ -103,6 +103,33 @@ for (name, chords, expect, cents) in cases {
     tb_engine_destroy(engine)
 }
 
+// MARK: 3. Key detection keeps working after the engine is replaced (switch off/on, new output device, …)
+
+do {
+    let audio = render(cases[0].1 + cases[0].1, secs: 2, cents: 0) // 16 s
+    let tracker = KeyTracker()
+    var scratchL = [Float](repeating: 0, count: 12000), scratchR = scratchL
+    let hop = Int(sr * KeyTracker.hopSeconds)
+    func session(seconds: Double) {
+        let engine = tb_engine_create(sr, 4096)! // every session gets a new engine, counting from 0
+        for off in stride(from: 0, to: Int(seconds * sr), by: hop) {
+            audio.withUnsafeBufferPointer { a in
+                tb_engine_process_planar(engine, a.baseAddress! + off, a.baseAddress! + off, &scratchL, &scratchR, Int32(hop))
+            }
+            tracker.tick(engine: engine, sampleRate: sr)
+        }
+        tb_engine_destroy(engine)
+    }
+    session(seconds: 16)
+    tracker.reset() // new song
+    session(seconds: 14)
+    if case let .detected(k, _) = tracker.status {
+        check(k.key.name() == "G major", "detects the key after switching off and on: \(k.key.name())")
+    } else {
+        check(false, "detects the key after switching off and on (stuck at \(tracker.status))")
+    }
+}
+
 check(Key(tonic: 7, mode: .major).name(shift: 2) == "A major", "naming: G major +2 = A major")
 check(Key(tonic: 1, mode: .minor).shortName(shift: -1) == "Cm", "naming: C♯m −1 = Cm")
 

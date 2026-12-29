@@ -25,6 +25,7 @@ final class AppModel: ObservableObject {
             if clamped != semitones { semitones = clamped; return }
             tap.semitones = semitones
             defaults.set(semitones, forKey: "semitones")
+            if semitones != oldValue { trackKeyChange() }
         }
     }
     @Published var preserveFormants = false {
@@ -37,12 +38,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var statusMessage: String?
     @Published private(set) var errorMessage: String?
     @Published private(set) var latencyMs: Int?
+    /// True from a key change until the pitch shifter's buffer has filled with audio in the new key.
+    @Published private(set) var isChangingKey = false
 
     private let tap = TapEngine()
     private let tracker = KeyTracker()
     private let defaults = UserDefaults.standard
     private var timers: [Timer] = []
     private var startedAt: Date?
+    private var keyChangeTask: Task<Void, Never>?
     private var heardAnything = false
     private var deviceListener: AudioObjectPropertyListenerBlock?
 
@@ -90,6 +94,7 @@ final class AppModel: ObservableObject {
     // MARK: Engine lifecycle
 
     private func restart() {
+        defer { trackKeyChange() }
         errorMessage = nil
         refreshApps()
         guard let app = selectedApp else {
@@ -116,9 +121,30 @@ final class AppModel: ObservableObject {
 
     private func stop() {
         tap.stop()
+        trackKeyChange()
         statusMessage = nil
         errorMessage = nil
         latencyMs = nil
+    }
+
+    /// Shows the "Changing key…" indicator until the engine has processed one latency's worth of audio.
+    private func trackKeyChange() {
+        keyChangeTask?.cancel()
+        // Returning to 0 bypasses the shifter, so it's instant.
+        guard let engine = tap.engine, semitones != 0 else { isChangingKey = false; return }
+        let target = tb_engine_frames_received(engine) + UInt64(tb_engine_latency_frames(engine))
+        isChangingKey = true
+        keyChangeTask = Task { [weak self] in
+            // Stay visible long enough to read; give up after ~3 s if no audio is flowing.
+            try? await Task.sleep(for: .milliseconds(400))
+            for _ in 0..<52 {
+                // Re-read the engine each time: it's destroyed when the tap stops.
+                guard !Task.isCancelled, let engine = self?.tap.engine,
+                      tb_engine_frames_received(engine) < target else { break }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            if !Task.isCancelled { self?.isChangingKey = false }
+        }
     }
 
     /// Every 2 s: refresh the app list, (re)attach when the app's audio processes change,
