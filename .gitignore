@@ -1,0 +1,14 @@
+.DS_Store
+*.zip
+
+# extension
+chrome-extension/node_modules/
+chrome-extension/.output/
+chrome-extension/.wxt/
+chrome-extension/web-ext.config.ts
+chrome-extension/public/stretch-worklet.js
+chrome-extension/chrome-mv3/
+
+# mac app
+mac-app/.build/
+mac-app/build/

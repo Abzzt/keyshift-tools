@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>TransposeBar</string>
+	<key>CFBundleDisplayName</key>
+	<string>TransposeBar</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.transposebar</string>
+	<key>CFBundleExecutable</key>
+	<string>TransposeBar</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.2</string>
+	<!-- Menu-bar only: no Dock icon -->
+	<key>LSUIElement</key>
+	<true/>
+	<!-- Shown in the macOS permission prompt for capturing another app's audio -->
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>TransposeBar captures the selected app's audio so it can play it back in a different key and detect the song's key. Audio is processed live and never recorded or sent anywhere.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

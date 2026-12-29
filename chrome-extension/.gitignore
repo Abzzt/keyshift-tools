@@ -1,0 +1,6 @@
+node_modules
+.output
+.wxt
+web-ext.config.ts
+public/stretch-worklet.js
+.DS_Store

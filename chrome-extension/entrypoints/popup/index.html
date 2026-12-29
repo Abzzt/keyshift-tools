@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YT Transpose</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header>
+        <h1>YT Transpose</h1>
+        <span id="status" class="pill"></span>
+      </header>
+
+      <section id="unsupported" hidden>
+        <p>Open a YouTube video to transpose it.</p>
+        <p class="hint">If YouTube is already open, reload the tab once after installing the extension.</p>
+      </section>
+
+      <section id="controls" hidden>
+        <p id="title" class="title"></p>
+
+        <div id="keycard" class="keycard" aria-live="polite">
+          <div class="keyhead">
+            <span class="label">Song key</span>
+            <span id="keyconf" class="conf" hidden></span>
+          </div>
+          <div id="keymain" class="keymain">—</div>
+          <div id="keysub" class="keysub"></div>
+          <div id="keyprogress" class="progress" hidden><div id="keybar"></div></div>
+        </div>
+
+        <div class="dial">
+          <button id="down" class="step" aria-label="Down one semitone">−</button>
+          <div class="readout">
+            <output id="value" aria-live="polite">0</output>
+            <span class="unit">semitones</span>
+          </div>
+          <button id="up" class="step" aria-label="Up one semitone">+</button>
+        </div>
+
+        <input id="slider" type="range" min="-12" max="12" step="1" value="0" aria-label="Transpose in semitones" />
+        <div class="ticks"><span>−12</span><span>0</span><span>+12</span></div>
+
+        <p id="interval" class="interval"></p>
+        <p id="capo" class="hint"></p>
+
+        <button id="reset" class="secondary">Reset to original key</button>
+
+        <p id="message" class="message" hidden></p>
+
+        <fieldset>
+          <label><input id="remember" type="checkbox" /> Remember the shift for each video</label>
+          <label><input id="formants" type="checkbox" /> Preserve vocal tone (formant correction)</label>
+          <label><input id="detect" type="checkbox" /> Detect the song's key</label>
+        </fieldset>
+
+        <footer>
+          <span id="shortcut"></span>
+          <span id="latency"></span>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
